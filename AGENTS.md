@@ -1,6 +1,7 @@
 # Gift Helper
 - always keep this file correct and up to date
 - must use terse language
+- never commit (or push) unless explicitly asked
 
 ## Summary
 - web app, typescript, node.js and react.js
