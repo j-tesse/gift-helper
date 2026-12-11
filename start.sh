@@ -20,10 +20,10 @@ read -r PORT BIND < <(docker run --rm -v "$PWD/config.json:/c.json:ro" "$NAME" n
         console.log(c.port ?? 8480, c.bindAddress || "127.0.0.1"); }
   catch { console.log("8480 127.0.0.1"); }')
 
+# Host networking: container reaches host localhost + LAN; app binds bindAddress:port itself.
 docker run -d --name "$NAME" --restart unless-stopped \
   --user "$(id -u):$(id -g)" \
-  --add-host=host.docker.internal:host-gateway \
-  -p "$BIND:$PORT:$PORT" \
+  --network host \
   -v "$PWD/config.json:/home-dir/config.json:ro" \
   -v "$PWD/data:/home-dir/data" \
   "$NAME" >/dev/null

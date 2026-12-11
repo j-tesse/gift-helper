@@ -32,7 +32,7 @@
 - `src/shared/types.ts`: DTOs + spec/answer validation, used by both
 - llm: `anthropic` provider uses `@anthropic-ai/sdk` structured outputs; `openai` provider = any OpenAI-compatible `/chat/completions` (OpenAI, OpenRouter, Ollama)
 - prompts in `src/server/prompts.ts`; pipeline in `src/server/questionnaire.ts`
-- docker: `start.sh` builds + runs; mounts `config.json` (ro) + `data/`; publishes `bindAddress:port`
+- docker: `start.sh` builds + runs with `--network host` (host localhost + LAN reachable); mounts `config.json` (ro) + `data/`; app listens on `bindAddress:port`
 - app reads `--home <dir>` for config + data (Dockerfile sets `/home-dir`, else cwd)
 
 ## Dev

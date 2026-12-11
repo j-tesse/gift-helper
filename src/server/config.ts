@@ -15,7 +15,7 @@ export interface LlmConfig {
 
 export interface AppConfig {
   port: number;
-  bindAddress: string; // host interface docker publishes on (used by start.sh)
+  bindAddress: string; // interface to listen on (container uses host networking)
   adminPassword: string;
   llms: LlmConfig[];
   defaultLlm: string;
@@ -48,7 +48,7 @@ const SAMPLE: AppConfig = {
       id: 'ollama',
       name: 'Ollama (local)',
       provider: 'openai',
-      baseUrl: 'http://host.docker.internal:11434/v1',
+      baseUrl: 'http://127.0.0.1:11434/v1',
       model: 'llama3.1',
       apiKey: '',
     },
@@ -73,7 +73,7 @@ export function loadConfig(): AppConfig {
       '  - llms: at least one model (anthropic needs apiKey; openai-compatible',
       '    needs baseUrl, e.g. OpenAI, OpenRouter or Ollama)',
       '  - defaultLlm: id of the model new sessions use',
-      '  - port / bindAddress: where the container is published',
+      '  - port / bindAddress: where the app listens on the host',
     ]);
   }
 

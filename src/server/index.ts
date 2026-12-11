@@ -27,6 +27,6 @@ app.use((req, res, next) => {
 });
 app.use(errorHandler);
 
-app.listen(config.port, () => {
-  console.log(`gift-helper listening on :${config.port} (home: ${HOME})`);
+app.listen(config.port, config.bindAddress, () => {
+  console.log(`gift-helper listening on ${config.bindAddress}:${config.port} (home: ${HOME})`);
 });

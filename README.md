@@ -25,11 +25,12 @@ Data lives in `data/` (SQLite). Put a reverse proxy in front of `bindAddress:por
   "llms": [
     { "id": "claude", "name": "Claude Opus 5.5", "provider": "anthropic", "model": "claude-opus-5-5", "apiKey": "sk-ant-…", "effort": "low" },
     { "id": "gpt", "name": "OpenAI", "provider": "openai", "baseUrl": "https://api.openai.com/v1", "model": "…", "apiKey": "sk-…" },
-    { "id": "ollama", "name": "Ollama", "provider": "openai", "baseUrl": "http://host.docker.internal:11434/v1", "model": "llama3.1" }
+    { "id": "ollama", "name": "Ollama", "provider": "openai", "baseUrl": "http://127.0.0.1:11434/v1", "model": "llama3.1" }
   ]
 }
 ```
 
 - `provider: "openai"` works with any OpenAI-compatible API (OpenAI, OpenRouter, Ollama…).
 - `effort` (Anthropic only): `low` keeps question generation snappy.
-- Ollama on the host must listen on an interface the container can reach (`OLLAMA_HOST=0.0.0.0`), not only on 127.0.0.1.
+- Container uses host networking: `127.0.0.1` / LAN addresses in `baseUrl` work as on the host.
+- `bindAddress`: `127.0.0.1` = local reverse proxy only; `0.0.0.0` = whole LAN.
