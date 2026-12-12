@@ -16,6 +16,10 @@ export const SuggestionsSchema = z.object({
   suggestions: z.array(z.object({ title: z.string(), reason: z.string() })),
 });
 
+export const FactsSchema = z.object({
+  facts: z.array(z.object({ text: z.string(), target: z.enum(['person', 'session']) })),
+});
+
 const bullets = (xs: string[]) => (xs.length ? xs.map((x) => `- ${x}`).join('\n') : '- (none)');
 
 export function qaLines(qs: QuestionRow[]): string {
@@ -106,6 +110,29 @@ export function suggestionsPrompt(s: SessionDetail) {
       `Ideas the giver rejected (avoid these and similar):\n${bullets(by('dismissed'))}`,
       `Other ideas already listed (do not repeat):\n${bullets(by('new'))}`,
       'Give 6 new gift ideas.',
+    ].join('\n\n'),
+  };
+}
+
+export function extractFactsPrompt(s: SessionDetail, qnId: number) {
+  const qn = s.questionnaires.find((q) => q.id === qnId)!;
+  return {
+    system: `You turn a gift recipient's questionnaire answers into short, standalone, declarative facts for the gift giver's notes, e.g. "Prefers mountains over beach" or "Loves cooking (4/5)".
+Rules:
+- One fact per useful insight; merge answers only if they say the same thing. Keep each fact under ~80 characters.
+- Ignore skipped answers and trivia that won't help pick a gift.
+- Write facts in English, whatever language the questions were in.
+- Do not repeat or rephrase existing facts or session notes. If an answer contradicts an existing fact, propose an updated fact that states the new information.
+- target "person" for lasting traits, tastes, hobbies and things they own; target "session" for things specific to this occasion only.${
+      s.person ? '' : '\n- There is no person record: use target "session" for every fact.'
+    }
+- No answers worth keeping: return an empty list.`,
+    prompt: [
+      `Recipient: ${s.person?.name ?? '(unnamed)'}`,
+      `Existing facts about the recipient:\n${bullets(s.person?.facts ?? [])}`,
+      `Existing session notes ("${s.title}"):\n${bullets(s.facts)}`,
+      `Questionnaire answers:\n${qaLines(qn.questions.filter((q) => !q.answer?.skipped))}`,
+      'Extract the new facts.',
     ].join('\n\n'),
   };
 }
