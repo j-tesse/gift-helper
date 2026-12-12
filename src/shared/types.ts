@@ -86,6 +86,14 @@ export interface SessionDetail {
   chat: ChatMessage[];
 }
 
+export type FactTarget = 'person' | 'session';
+
+/** AI-proposed fact distilled from questionnaire answers; not saved until admin accepts. */
+export interface ProposedFact {
+  text: string;
+  target: FactTarget;
+}
+
 export interface LlmInfo {
   id: string;
   name: string;

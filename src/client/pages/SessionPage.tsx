@@ -120,7 +120,7 @@ export function SessionPage() {
           )}
           {s.questionnaires.length === 0 && !creating && <p className="muted small">None yet. Create one and send the link.</p>}
           {[...s.questionnaires].reverse().map((q) => (
-            <QuestionnaireCard key={q.id} q={q} n={s.questionnaires.indexOf(q) + 1} onChange={setS} />
+            <QuestionnaireCard key={q.id} s={s} q={q} n={s.questionnaires.indexOf(q) + 1} onChange={setS} />
           ))}
         </div>
 

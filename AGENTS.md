@@ -24,6 +24,7 @@
 - question types: single, multi, this_or_that, rating 1-5; always skippable; no free text
 - "disguise" (default on): quiz must not reveal it's about a gift
 - suggestions: title + reason only, star / dismiss feeds next generation
+- extract facts: per questionnaire (needs >=1 non-skipped answer), AI distils answers into short English facts, each targeted `person` (lasting) or `session` (occasion); skips known/duplicate facts; admin reviews (tick, edit, retarget) then `POST /sessions/:id/facts/append` saves
 - per-session chat with the AI (sees all facts, answers, ideas)
 - recipient only ever hits `/api/public/*`: never facts, suggestions or chat
 

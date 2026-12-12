@@ -1,11 +1,13 @@
 import crypto from 'node:crypto';
 import { Router, type Request, type Response } from 'express';
-import { normalizeSpec, type LlmInfo } from '../shared/types.js';
+import { normalizeSpec, type LlmInfo, type ProposedFact } from '../shared/types.js';
 import { config } from './config.js';
 import { all, db, get, run } from './db.js';
 import { chatText, generateJson, getLlm } from './llm.js';
 import {
   chatSystem,
+  extractFactsPrompt,
+  FactsSchema,
   openingQuestionsPrompt,
   suggestionsPrompt,
   SuggestionsSchema,
@@ -241,6 +243,45 @@ adminRouter.delete('/questionnaires/:id', (req, res) => {
   if (!qn) throw new HttpError(404, 'not found');
   run('DELETE FROM questionnaires WHERE id = ?', id(req));
   res.json(session(qn.session_id));
+});
+
+adminRouter.post('/questionnaires/:id/extract-facts', async (req, res) => {
+  const qn = get('SELECT session_id FROM questionnaires WHERE id = ?', id(req));
+  if (!qn) throw new HttpError(404, 'not found');
+  const s = session(qn.session_id);
+  const answered = s.questionnaires.find((q) => q.id === id(req))!.questions.some((q) => q.spec && q.answer && !q.answer.skipped);
+  if (!answered) throw new HttpError(400, 'no answers to extract from');
+  const { system, prompt } = extractFactsPrompt(s, id(req));
+  const out = await generateJson(getLlm(s.llmId), system, prompt, FactsSchema).catch(llmFailure);
+  const seen = new Set([...(s.person?.facts ?? []), ...s.facts].map((f) => f.toLowerCase()));
+  const proposed: ProposedFact[] = out.facts.flatMap((f) => {
+    const text = str(f.text, 1000);
+    if (!text || seen.has(text.toLowerCase())) return [];
+    seen.add(text.toLowerCase());
+    return [{ text, target: s.person && f.target === 'person' ? 'person' : 'session' }];
+  });
+  res.json({ facts: proposed });
+});
+
+// facts
+
+/** Append facts server-side (no lost updates from stale client lists). */
+adminRouter.post('/sessions/:id/facts/append', (req, res) => {
+  const s = session(id(req));
+  const person = facts(req.body?.person);
+  const notes = facts(req.body?.session);
+  if (person.length && !s.person) throw new HttpError(400, 'session has no person');
+  db.exec('BEGIN');
+  try {
+    if (person.length) run('UPDATE people SET facts = ? WHERE id = ?', JSON.stringify(facts([...s.person!.facts, ...person])), s.person!.id);
+    if (notes.length) run('UPDATE sessions SET facts = ? WHERE id = ?', JSON.stringify(facts([...s.facts, ...notes])), s.id);
+    db.exec('COMMIT');
+  } catch (e) {
+    db.exec('ROLLBACK');
+    throw e;
+  }
+  touch(s.id);
+  res.json(session(s.id));
 });
 
 // suggestions

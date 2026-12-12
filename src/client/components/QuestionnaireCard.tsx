@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { formatAnswer, type Questionnaire, type SessionDetail } from '../../shared/types';
 import { api, shareUrl, timeAgo } from '../api';
+import { ExtractFacts } from './ExtractFacts';
 
-export function QuestionnaireCard({ q, n, onChange }: { q: Questionnaire; n: number; onChange: (s: SessionDetail) => void }) {
+export function QuestionnaireCard({ s, q, n, onChange }: { s: SessionDetail; q: Questionnaire; n: number; onChange: (s: SessionDetail) => void }) {
   const [copied, setCopied] = useState(false);
   const [open, setOpen] = useState(!q.completedAt);
   const answered = q.questions.filter((x) => x.answer).length;
+  const hasRealAnswer = q.questions.some((x) => x.answer && !x.answer.skipped);
   const url = shareUrl(q.token);
 
   const copy = async () => {
@@ -74,6 +76,7 @@ export function QuestionnaireCard({ q, n, onChange }: { q: Questionnaire; n: num
           })}
         </ol>
       )}
+      {hasRealAnswer && <ExtractFacts s={s} qnId={q.id} onChange={onChange} />}
     </div>
   );
 }
